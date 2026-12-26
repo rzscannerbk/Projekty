@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projekty</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#11151C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Projekty">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root{--bg:#11151C;--card:#1E2530;--card2:#2B3442;--line:#333D4C;--ink:#F2F4F8;--dim:#A9B3C3;--blue:#8FD3FF;--amber:#FFC44D;--red:#FF9C8A}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Manrope,system-ui,sans-serif;min-height:100vh;min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;cursor:pointer;touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+h1,h2,p{margin:0}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+main{max-width:860px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:18px}
+body.home main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sq{width:44px;height:44px;border-radius:13px;background:var(--card);display:flex;align-items:center;justify-content:center;flex:none}
+.dim{color:var(--dim);font-size:15px}
+.group{display:flex;flex-direction:column;gap:10px}
+.group h2{padding:0 4px;font-size:16px;font-weight:700;color:#C5CDDA}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.tile{min-height:118px;border-radius:18px;background:var(--card);padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.tile b{font-size:14px;line-height:1.25;font-weight:700;overflow-wrap:break-word;hyphens:auto;min-width:0}
+.tile .r{display:flex;justify-content:space-between;align-items:flex-start}
+.ico{width:44px;height:44px;border-radius:13px;color:#11151C;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;flex:none}
+.ico.big{width:68px;height:68px;border-radius:20px;font-size:25px}
+.st{font-size:12px;font-weight:700;line-height:1;padding:5px 7px;border-radius:7px;background:var(--card2);color:var(--ink)}
+.term{border-radius:18px;background:var(--amber);color:#231800;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.term.late{background:var(--red)}
+.term svg{width:26px;height:26px}
+.term b{display:block;font-weight:800}.term span{font-size:14px;font-weight:600}
+.terms{display:flex;flex-direction:column;gap:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#1A202A;padding:10px max(16px,env(safe-area-inset-right)) max(10px,calc(env(safe-area-inset-bottom) - 8px)) max(16px,env(safe-area-inset-left))}
+.bar>div{max-width:828px;margin:0 auto;display:flex;gap:10px}
+.btn{min-height:50px;padding:0 18px;border-radius:15px;background:var(--card2);font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;text-align:center}
+.bar .btn{flex:1}
+.btn.pri{background:var(--blue);color:#0B2233;font-weight:800}
+.btn.white{background:var(--ink);color:#11151C;font-weight:800}
+.btn.del{background:transparent;color:var(--red)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.link{min-height:96px;border-radius:18px;color:#11151C;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.link>b{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800}
+.link>span{font-size:13.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.box{border-radius:18px;background:var(--card);padding:4px 6px 4px 16px}
+.row{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 0}
+.row+.row{border-top:1px solid var(--line)}
+.row>div{flex:1;min-width:0}
+.row small{display:block;font-size:13.5px;line-height:1.3;color:var(--dim)}
+.row b{font-weight:700;overflow-wrap:anywhere}
+.cp{min-width:44px;height:44px;padding:0 10px;border-radius:12px;background:transparent;color:var(--blue);font-size:14px;font-weight:700}
+.note{border-radius:18px;background:var(--card);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.note h2{font-size:15px;font-weight:700;color:var(--dim)}
+.note p{white-space:pre-wrap;overflow-wrap:anywhere}
+.f{display:flex;flex-direction:column;gap:6px}
+.f>span,.f legend{font-size:14.5px;font-weight:700;color:#C5CDDA;padding:0}
+.f input,.f select,.f textarea,.search{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:12px 14px;font-size:16px;appearance:none;-webkit-appearance:none}
+::placeholder{color:var(--dim);opacity:1}
+.f textarea{min-height:96px;resize:vertical}
+.f small{font-size:13.5px;color:var(--dim)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.cols{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cols label{position:relative;width:44px;height:44px}
+.cols input{position:absolute;inset:0;width:44px;height:44px;min-height:0;padding:0;margin:0;opacity:0}
+.cols i{display:block;width:44px;height:44px;border-radius:13px}
+.cols input:checked+i{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.cols input:focus-visible+i{outline:3px solid var(--blue);outline-offset:7px}
+form{display:flex;flex-direction:column;gap:16px}
+.err{border-radius:14px;background:var(--red);color:#2A0B05;padding:12px 14px;font-weight:700}
+.login{min-height:80vh;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:380px;width:100%;margin:0 auto}
+.login img{width:84px;height:84px;border-radius:22px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));max-width:90vw;background:var(--ink);color:#11151C;font-weight:700;border-radius:14px;padding:11px 16px;z-index:9}
+.log li{margin:4px 0}.log ul{margin:4px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,writeBatch,onSnapshot,terminate,clearIndexedDbPersistence,waitForPendingWrites} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+// Při každé změně zvyš VER, doplň ZMENY a zvyš VERZE v sw.js
+const VER='1.00';
+const ZMENY=[['1.00','26. 12. 2026',['První verze: dlaždice projektů ve skupinách a hledání','Detail s odkazy na web, GitHub, Firebase a hosting','Kopírování údajů, hlídání termínů','Přihlášení přes Google, záloha a načtení ze souboru']]];
+
+const app=initializeApp({
+  apiKey:'AIzaSyDSRJeAcYPCW9t8Wv4by5v2IvqCv1waqAs',
+  authDomain:'projekty-19efe.firebaseapp.com',
+  projectId:'projekty-19efe',
+  storageBucket:'projekty-19efe.firebasestorage.app',
+  messagingSenderId:'86259068584',
+  appId:'1:86259068584:web:44631ddfc67787969c1c9d'
+});
+const auth=getAuth(app);
+const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+
+const POLE=['nazev','popis','skupina','stav','barva','zkratka','web','github','hosting','firebase','tarif','google','domena','heslo','terminDatum','terminText','dalsi','poznamka'];
+const STAVY=['Běží','Vyvíjí se','Prototyp','Odloženo','Ukončeno'];
+const SKUPINY=['Práce a obec','Pro ostatní','Parta a domov'];
+const BARVY=[['#FFC44D','žlutá'],['#FFAE70','oranžová'],['#FF9C8A','červená'],['#F3B0DC','růžová'],['#C9B8FF','fialová'],['#8FD3FF','modrá'],['#9BE3B4','zelená'],['#E4E8EF','šedá']];
+const I={
+  plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="M15 5l-7 7 7 7"/>',edit:'<path d="M4 20l1-4.5L16.500 4 20 7.500 8.500 19z"/>',
+  gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  out:'<path d="M7 17L17 7M9 7h8v8"/>',lock:'<rect x="4" y="10" width="16" height="11" rx="2.500"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  cal:'<rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 2.800V7M16 2.800V7"/>'
+};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const $=s=>document.querySelector(s), M=$('#m');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+let user, P=[], loaded=false, unsub=null, q='', loginErr='', syncErr='', tt;
+
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
+// jen http/https, nic jiného se do odkazu nedostane
+function url(s){s=String(s||'').trim();if(!s)return'';if(!/^[a-z][a-z0-9+.-]*:/i.test(s))s='https://'+s;try{const u=new URL(s);return /^https?:$/.test(u.protocol)?u.href:''}catch(e){return''}}
+const repoUrl=r=>/^[\w.-]+\/[\w.-]+$/.test(r)?'https://github.com/'+r:(/github\.com\//i.test(r)?url(r):'');
+const fbUrl=(id,t='')=>/^[a-z0-9-]+$/.test(id||'')?`https://console.firebase.google.com/project/${id}/${t}`:'';
+const col=()=>collection(db,'users',user.uid,'projekty');
+const zkr=p=>(p.zkratka||norm(p.nazev).replace(/[^a-z0-9]/g,'').slice(0,2)).toUpperCase().slice(0,3);
+const ico=(p,b='')=>`<div class="ico ${b}" style="background:${BARVY.some(x=>x[0]===p.barva)?p.barva:'#E4E8EF'}">${esc(zkr(p))}</div>`;
+const datum=d=>{const[a,b,c]=d.split('-').map(Number);return`${c}. ${b}. ${a}`};
+const dni=d=>{const[a,b,c]=d.split('-').map(Number),n=new Date();return Math.round((Date.UTC(a,b-1,c)-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
+const zbyva=n=>n<0?'po termínu':n===0?'dnes':n===1?'zítra':n<5?`za ${n} dny`:`za ${n} dní`;
+// pojistka proti uložení hesel a klíčů
+function tajne(p){const t=POLE.filter(k=>k!=='heslo').map(k=>p[k]||'').join('\n');
+  return /-----BEGIN|"private_key"|\bgh[pousr]_\w{20,}|\bgithub_pat_\w{20,}|\bya29\.|(^|\n|\s)(heslo|password|pin|token)\s*[:=]\s*\S/i.test(t)}
+function cisty(o){const p={};for(const k of POLE)p[k]=typeof o[k]==='string'?o[k].trim().slice(0,5000):'';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(p.terminDatum))p.terminDatum='';return p}
+const chyba=e=>{syncErr=e.code==='permission-denied'?'Databáze odmítla přístup. Nejspíš ještě nejsou nasazená pravidla.':e.code==='not-found'?'Databáze Firestore ještě není založená.':'Chyba synchronizace ('+(e.code||e.message)+')';render()};
+
+function render(){
+  document.body.className='';
+  if(user===undefined){M.innerHTML='<p class="dim" style="padding-top:35vh;text-align:center">Načítám…</p>';return}
+  if(!user)return vLogin();
+  const[a,id]=location.hash.slice(1).split('/');
+  const p=P.find(x=>x.id===id);
+  if(a==='p'&&p)return vDetail(p);
+  if(a==='upravit'&&p)return vForm(p);
+  if(a==='novy')return vForm(null);
+  if(a==='nastaveni')return vSet();
+  vHome();
+}
+function go(h){location.hash=h}
+const err=()=>syncErr?`<div class="err" role="alert">${esc(syncErr)}</div>`:'';
+
+function vLogin(){
+  M.innerHTML=`<div class="login"><img src="./icons/icon-192.png" alt=""><h1>Projekty</h1><p class="dim">Po přihlášení uvidíš jen svoje záznamy.</p>
+  ${loginErr?`<div class="err" role="alert">${esc(loginErr)}</div>`:''}<button class="btn white" id="in">Přihlásit přes Google</button></div>`;
+  $('#in').onclick=()=>{const g=new GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});
+    signInWithPopup(auth,g).catch(e=>{
+      if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code))return signInWithRedirect(auth,g);throw e}).catch(prihlChyba)};
+}
+function prihlChyba(e){if(['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code))return;
+  loginErr=['auth/operation-not-allowed','auth/configuration-not-found'].includes(e.code)?'Přihlášení přes Google není ve Firebase zapnuté.':'Přihlášení se nepovedlo ('+e.code+').';render()}
+
+function vHome(){
+  document.body.className='home';
+  M.innerHTML=`<div class="head"><h1>Projekty</h1><button class="sq" id="set" aria-label="Nastavení">${ic('gear')}</button></div>${err()}
+  <input class="search" id="q" type="search" placeholder="Hledat název, účet, repozitář" aria-label="Hledat" autocomplete="off" value="${esc(q)}"><div id="list" style="display:contents"></div>
+  <div class="bar"><div><button class="btn pri" id="new">${ic('plus')}Nový projekt</button></div></div>`;
+  $('#set').onclick=()=>go('nastaveni');$('#new').onclick=()=>go('novy');
+  $('#q').oninput=e=>{q=e.target.value;list()};list();
+}
+function list(){
+  const L=$('#list');if(!L)return;
+  if(!loaded){L.innerHTML='<p class="dim">Načítám projekty…</p>';return}
+  if(!P.length){L.innerHTML=`<div class="note"><b>Zatím tu nic není</b><p class="dim">Přidej první projekt, nebo načti připravený soubor.</p></div><button class="btn" id="imp0">Načíst ze souboru</button>`;$('#imp0').onclick=()=>go('nastaveni');return}
+  const n=norm(q.trim()),R=P.filter(p=>!n||norm(POLE.map(k=>p[k]).join(' ')).includes(n));
+  const T=n?[]:P.filter(p=>p.terminDatum&&dni(p.terminDatum)<=90).sort((a,b)=>a.terminDatum<b.terminDatum?-1:1);
+  const g={};for(const p of R)(g[p.skupina||'Ostatní']??=[]).push(p);
+  const por=k=>k==='Ostatní'?99:SKUPINY.includes(k)?SKUPINY.indexOf(k):50;
+  L.innerHTML=(T.length?`<div class="terms">${T.map(p=>`<a class="term ${dni(p.terminDatum)<0?'late':''}" href="#p/${esc(p.id)}">${ic('cal')}<div><b>${esc(p.nazev)}: ${datum(p.terminDatum)}</b><span>${esc(p.terminText||'Termín')}, ${zbyva(dni(p.terminDatum))}</span></div></a>`).join('')}</div>`:'')
+  +(R.length?Object.keys(g).sort((a,b)=>por(a)-por(b)||a.localeCompare(b,'cs')).map(k=>`<section class="group"><h2>${esc(k)}</h2><div class="tiles">${g[k].map(p=>`<a class="tile" href="#p/${esc(p.id)}"><div class="r">${ico(p)}</div><b>${esc(p.nazev)}</b>${p.stav&&p.stav!=='Běží'?`<span class="st" style="align-self:flex-start">${esc(p.stav)}</span>`:''}</a>`).join('')}</div></section>`).join(''):'<p class="dim">Nic takového tu není.</p>');
+}
+function hostUrl(p){const h=norm(p.hosting);if(h.includes('vercel'))return'https://vercel.com/dashboard';if(h.includes('firebase'))return fbUrl(p.firebase,'hosting/sites');
+  if(h.includes('github')){const r=repoUrl(lines(p.github)[0]||'');return r&&r+'/settings/pages'}return''}
+function vDetail(p){
+  const G=lines(p.github);
+  const L=[['Web',p.web,url(p.web),'#FFAE70'],['GitHub',(G[0]||'').split('/').pop(),repoUrl(G[0]||''),'#E4E8EF'],['Firebase',p.firebase,fbUrl(p.firebase),'#FFC44D'],['Hosting',p.hosting,hostUrl(p),'#8FD3FF']].filter(x=>x[2]);
+  const R=[['Stav',p.stav],['Web',p.web],...G.map((r,i)=>[G.length>1?`GitHub ${i+1}`:'GitHub',r]),['Firebase',p.firebase],['Tarif Firebase',p.tarif],['Google účet',p.google],['Hosting',p.hosting],['Doména',p.domena],['Položka ve správci hesel',p.heslo],
+    ...lines(p.dalsi).map(x=>{const i=x.indexOf(':');return i>0&&!/^https?$/i.test(x.slice(0,i))?[x.slice(0,i),x.slice(i+1).trim()]:['Další údaj',x]})].filter(x=>x[1]);
+  M.innerHTML=`<div class="head"><a class="sq" href="#" aria-label="Zpět na projekty">${ic('back')}</a><a class="sq" href="#upravit/${esc(p.id)}" aria-label="Upravit projekt">${ic('edit')}</a></div>${err()}
+  <div style="display:flex;align-items:center;gap:14px">${ico(p,'big')}<div style="min-width:0"><h1 style="font-size:26px">${esc(p.nazev)}</h1><p class="dim">${esc(p.popis)}</p></div></div>
+  ${p.terminDatum?`<div class="term ${dni(p.terminDatum)<0?'late':''}">${ic('cal')}<div style="flex:1"><b>${datum(p.terminDatum)}, ${zbyva(dni(p.terminDatum))}</b><span>${esc(p.terminText||'Termín')}</span></div><button class="btn" id="done" style="background:#231800;color:#fff;min-height:44px;padding:0 14px">Hotovo</button></div>`:''}
+  ${L.length?`<div class="links">${L.map(x=>`<a class="link" style="background:${x[3]}" href="${esc(x[2])}" target="_blank" rel="noopener noreferrer"><b>${x[0]}${ic('out')}</b><span>${esc(x[1])}</span></a>`).join('')}</div>`:''}
+  ${R.length?`<div class="box">${R.map((x,i)=>`<div class="row"><div><small>${esc(x[0])}</small><b>${esc(x[1])}</b></div>${x[0]==='Stav'?'':`<button class="cp" data-i="${i}" aria-label="Kopírovat: ${esc(x[0])}">Kopírovat</button>`}</div>`).join('')}</div>`:''}
+  ${p.poznamka?`<div class="note"><h2>Poznámka</h2><p>${esc(p.poznamka)}</p></div>`:''}
+  <a class="btn white" href="${esc(url(ls.get('spravce'))||'https://vault.bitwarden.com')}" target="_blank" rel="noopener noreferrer">${ic('lock')}Otevřít správce hesel</a>`;
+  M.querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(R[b.dataset.i][1]);toast('Zkopírováno')}catch(e){toast('Kopírování se nepovedlo')}});
+  const d=$('#done');if(d)d.onclick=()=>{if(confirm('Označit termín jako hotový? Z projektu zmizí.'))uloz(p.id,{...cisty(p),terminDatum:'',terminText:''})};
+}
+// zápis se projeví hned i bez signálu, chyba přijde zpětně
+function uloz(id,p){setDoc(doc(col(),id),p).catch(chyba)}
+function vForm(p){
+  const v=p||{stav:'Vyvíjí se',barva:BARVY[P.length%BARVY.length][0]};
+  const f=(k,l,x='',h='')=>`<label class="f"><span>${l}</span><input name="${k}" value="${esc(v[k])}" autocomplete="off" ${x}>${h?`<small>${h}</small>`:''}</label>`;
+  const raw='autocapitalize="none" autocorrect="off" spellcheck="false"';
+  M.innerHTML=`<div class="head"><button class="sq" id="bk" aria-label="Zpět bez uložení">${ic('back')}</button></div><h1>${p?'Upravit projekt':'Nový projekt'}</h1>
+  <form id="fm">${f('nazev','Název','required maxlength="60"')}${f('popis','K čemu je','maxlength="140"')}
+  <div class="two">${f('skupina','Skupina','list="sk"')}<label class="f"><span>Stav</span><select name="stav">${STAVY.map(s=>`<option ${s===v.stav?'selected':''}>${s}</option>`).join('')}</select></label></div>
+  <datalist id="sk">${[...new Set([...SKUPINY,...P.map(x=>x.skupina)])].filter(Boolean).map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+  <fieldset class="f"><legend>Barva dlaždice</legend><div class="cols">${BARVY.map(b=>`<label><input type="radio" name="barva" value="${b[0]}" aria-label="${b[1]}" ${b[0]===v.barva?'checked':''}><i style="background:${b[0]}"></i></label>`).join('')}</div></fieldset>
+  ${f('zkratka','Zkratka na dlaždici','maxlength="3"')}${f('web','Adresa webu',raw+' inputmode="url"')}
+  <label class="f"><span>GitHub</span><textarea name="github" ${raw}>${esc(v.github)}</textarea><small>ucet/repozitar, každý na nový řádek</small></label>
+  <div class="two">${f('firebase','ID projektu Firebase',raw)}${f('tarif','Tarif Firebase')}</div>
+  ${f('google','Google účet',raw+' inputmode="email"')}<div class="two">${f('hosting','Hosting')}${f('domena','Doména')}</div>
+  ${f('heslo','Položka ve správci hesel','','Jen název položky, samotné heslo sem nepiš.')}
+  <div class="two">${f('terminDatum','Termín','type="date"')}${f('terminText','Co je potřeba udělat')}</div>
+  <label class="f"><span>Další údaje</span><textarea name="dalsi">${esc(v.dalsi)}</textarea><small>Název: hodnota, každý na nový řádek</small></label>
+  <label class="f"><span>Poznámka</span><textarea name="poznamka">${esc(v.poznamka)}</textarea></label>
+  <div class="err" id="fe" role="alert" hidden></div><button class="btn pri">Uložit</button>${p?'<button type="button" class="btn del" id="del">Smazat projekt</button>':''}</form>`;
+  let zm=false;$('#fm').oninput=()=>{zm=true};
+  $('#bk').onclick=()=>{if(!zm||confirm('Odejít bez uložení?'))go(p?'p/'+p.id:'')};
+  $('#fm').onsubmit=e=>{e.preventDefault();const n=cisty(Object.fromEntries(new FormData(e.target)));const x=$('#fe');
+    const s=!n.nazev?'Doplň název.':tajne(n)?'Vypadá to, že je tu heslo, token nebo klíč. Ulož ho do správce hesel a tady nech jen název položky.':'';
+    if(s){x.textContent=s;x.hidden=false;x.scrollIntoView({block:'center'});return}
+    const id=p?p.id:doc(col()).id;uloz(id,n);if(!p)P.push({id,...n});toast('Uloženo');location.replace('#p/'+id)};
+  if(p)$('#del').onclick=()=>{if(confirm(`Smazat projekt ${p.nazev}? Nejde to vrátit.`)){deleteDoc(doc(col(),p.id)).catch(chyba);toast('Smazáno');location.replace('#')}};
+}
+function vSet(){
+  M.innerHTML=`<div class="head"><a class="sq" href="#" aria-label="Zpět na projekty">${ic('back')}</a></div><h1>Nastavení</h1>
+  <div class="note"><h2>Přihlášený účet</h2><p>${esc(user.email)}</p></div>
+  <label class="f"><span>Adresa správce hesel</span><input id="sp" inputmode="url" autocapitalize="none" value="${esc(ls.get('spravce')||'https://vault.bitwarden.com')}"><small>Otevře ji tlačítko v detailu projektu. Platí jen pro toto zařízení.</small></label>
+  <button class="btn" id="ex">Stáhnout zálohu</button><button class="btn" id="im">Načíst ze souboru</button><input type="file" id="fi" accept=".json,application/json" hidden>
+  <button class="btn del" id="ou">Odhlásit a smazat data z tohoto zařízení</button>
+  <div class="note log"><h2>ver. ${VER}</h2>${ZMENY.map(z=>`<div><b>${z[0]}</b> <span class="dim">${z[1]}</span><ul>${z[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`;
+  $('#sp').onchange=e=>{if(url(e.target.value)){ls.set('spravce',e.target.value.trim());toast('Uloženo')}else toast('To není platná adresa')};
+  $('#ex').onclick=()=>{const b=new Blob([JSON.stringify({projekty:P},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='projekty-zaloha.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+  $('#im').onclick=()=>$('#fi').click();
+  $('#fi').onchange=async e=>{const s=e.target.files[0];e.target.value='';if(!s)return;
+    try{const d=JSON.parse(await s.text()).projekty;
+      const A=d.map(o=>({id:/^[\w-]{1,60}$/.test(o.id||'')?o.id:doc(col()).id,p:cisty(o)})).filter(x=>x.p.nazev);
+      if(!A.length||A.length>400)throw 0;
+      if(A.some(x=>tajne(x.p))){alert('V souboru je něco, co vypadá jako heslo nebo klíč. Nic se nenačetlo.');return}
+      const pr=A.filter(x=>P.some(y=>y.id===x.id)).length;
+      if(!confirm(`Načíst projekty: ${A.length}?`+(pr?` Z toho přepsat stávající: ${pr}.`:'')))return;
+      const b=writeBatch(db);A.forEach(x=>b.set(doc(col(),x.id),x.p));b.commit().catch(chyba);toast('Načteno');go('');
+    }catch(x){alert('Soubor se nepodařilo přečíst.')}};
+  $('#ou').onclick=async()=>{if(!confirm('Odhlásit? Data zůstanou v účtu, z tohoto zařízení se smažou.'))return;
+    const ok=await Promise.race([waitForPendingWrites(db).then(()=>true),new Promise(r=>setTimeout(()=>r(false),4000))]);
+    if(!ok&&!confirm('Některé změny se ještě neodeslaly a ztratí se. Opravdu odhlásit?'))return;
+    if(unsub)unsub();unsub=null;await signOut(auth);
+    try{await terminate(db);await clearIndexedDbPersistence(db)}catch(e){}
+    location.replace(location.pathname)};
+}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+getRedirectResult(auth).catch(prihlChyba);
+onAuthStateChanged(auth,u=>{
+  if(unsub){unsub();unsub=null}
+  user=u;P=[];loaded=false;syncErr='';if(u)loginErr='';render();if(!u)return;
+  unsub=onSnapshot(col(),s=>{
+    P=s.docs.map(d=>({id:d.id,...cisty(d.data())})).sort((a,b)=>a.nazev.localeCompare(b.nazev,'cs'));
+    if(!s.metadata.fromCache||P.length)loaded=true;if(!s.metadata.fromCache)syncErr='';
+    const h=location.hash.slice(1);
+    if(!h)list();else if(h.startsWith('p/'))render();
+    else if(h.startsWith('upravit/')&&!$('#fm'))render(); // rozepsaný formulář se nepřekresluje
+  },chyba);
+});
+render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>

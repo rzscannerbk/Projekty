@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Každý přihlášený vidí a mění jen svoje projekty.
+    match /users/{uid}/projekty/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.nazev is string
+        && request.resource.data.nazev.size() > 0
+        && request.resource.data.nazev.size() <= 200
+        && request.resource.data.keys().hasOnly(['nazev','popis','skupina','stav','barva','zkratka','web','github','hosting','firebase','tarif','google','domena','heslo','terminDatum','terminText','dalsi','poznamka']);
+    }
+    // Vše ostatní je zakázané (i bez tohoto řádku).
+    match /{document=**} { allow read, write: if false; }
+  }
+}
