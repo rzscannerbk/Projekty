@@ -98,8 +98,9 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirec
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,writeBatch,onSnapshot,terminate,clearIndexedDbPersistence,waitForPendingWrites} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
 // Při každé změně zvyš VER, doplň ZMENY a zvyš VERZE v sw.js
-const VER='1.00';
-const ZMENY=[['1.00','26. 12. 2026',['První verze: dlaždice projektů ve skupinách a hledání','Detail s odkazy na web, GitHub, Firebase a hosting','Kopírování údajů, hlídání termínů','Přihlášení přes Google, záloha a načtení ze souboru']]];
+const VER='1.01';
+const ZMENY=[['1.01','26. 12. 2026',['Tlačítko v detailu otevře Apple Hesla a zkopíruje název položky','V nastavení jde vybrat Apple Hesla, Google, Bitwarden nebo vlastní adresa']],
+  ['1.00','26. 12. 2026',['První verze: dlaždice projektů ve skupinách a hledání','Detail s odkazy na web, GitHub, Firebase a hosting','Kopírování údajů, hlídání termínů','Přihlášení přes Google, záloha a načtení ze souboru']]];
 
 const app=initializeApp({
   apiKey:'AIzaSyDSRJeAcYPCW9t8Wv4by5v2IvqCv1waqAs',
@@ -129,6 +130,15 @@ const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
+// Apple Hesla nemají oficiální odkaz, otevírá je zkratka v aplikaci Zkratky
+const ZKRATKA='Otevřít Hesla';
+const SPRAVCI={apple:['Apple Hesla','Otevřít Hesla'],google:['Google Správce hesel','Otevřít Google hesla','https://passwords.google.com'],bitwarden:['Bitwarden','Otevřít Bitwarden','https://vault.bitwarden.com'],vlastni:['Vlastní adresa','Otevřít správce hesel']};
+const jeApple=/iPhone|iPad|Macintosh/.test(navigator.userAgent);
+function spravce(){const t=ls.get('spravceTyp');return SPRAVCI[t]?t:ls.get('spravce')?'vlastni':'apple'}
+// prázdný odkaz = na tomto zařízení se správce otevřít nedá
+function spravceUrl(){const t=spravce();return t==='apple'?(jeApple?'shortcuts://run-shortcut?name='+encodeURIComponent(ZKRATKA):''):t==='vlastni'?url(ls.get('spravce')):SPRAVCI[t][2]}
+function hesloBtn(p){const u=spravceUrl(),t=spravce(),x=`${ic('lock')}${SPRAVCI[t][1]}`;
+  return u?`<a class="btn white" id="hs" href="${esc(u)}" ${t==='apple'?'':'target="_blank" rel="noopener noreferrer"'}>${x}</a>`:`<button class="btn white" id="hs">${x}</button>`}
 let user, P=[], loaded=false, unsub=null, q='', loginErr='', syncErr='', tt;
 
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
@@ -206,7 +216,9 @@ function vDetail(p){
   ${L.length?`<div class="links">${L.map(x=>`<a class="link" style="background:${x[3]}" href="${esc(x[2])}" target="_blank" rel="noopener noreferrer"><b>${x[0]}${ic('out')}</b><span>${esc(x[1])}</span></a>`).join('')}</div>`:''}
   ${R.length?`<div class="box">${R.map((x,i)=>`<div class="row"><div><small>${esc(x[0])}</small><b>${esc(x[1])}</b></div>${x[0]==='Stav'?'':`<button class="cp" data-i="${i}" aria-label="Kopírovat: ${esc(x[0])}">Kopírovat</button>`}</div>`).join('')}</div>`:''}
   ${p.poznamka?`<div class="note"><h2>Poznámka</h2><p>${esc(p.poznamka)}</p></div>`:''}
-  <a class="btn white" href="${esc(url(ls.get('spravce'))||'https://vault.bitwarden.com')}" target="_blank" rel="noopener noreferrer">${ic('lock')}Otevřít správce hesel</a>`;
+  ${hesloBtn(p)}<p class="dim" style="text-align:center;margin-top:-8px">${p.heslo?`Zkopíruje název „${esc(p.heslo)}“, vlož ho do hledání.`:'Název položky doplníš tužkou nahoře.'}</p>`;
+  $('#hs').onclick=()=>{const u=spravceUrl();if(p.heslo)navigator.clipboard?.writeText(p.heslo).then(()=>toast(u?'Název zkopírován':'Název zkopírován, Hesla otevři v iPhonu'),()=>{});
+    else if(!u)toast(spravce()==='apple'?'Hesla otevři v iPhonu':'Doplň adresu v nastavení')};
   M.querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(R[b.dataset.i][1]);toast('Zkopírováno')}catch(e){toast('Kopírování se nepovedlo')}});
   const d=$('#done');if(d)d.onclick=()=>{if(confirm('Označit termín jako hotový? Z projektu zmizí.'))uloz(p.id,{...cisty(p),terminDatum:'',terminText:''})};
 }
@@ -241,11 +253,16 @@ function vForm(p){
 function vSet(){
   M.innerHTML=`<div class="head"><a class="sq" href="#" aria-label="Zpět na projekty">${ic('back')}</a></div><h1>Nastavení</h1>
   <div class="note"><h2>Přihlášený účet</h2><p>${esc(user.email)}</p></div>
-  <label class="f"><span>Adresa správce hesel</span><input id="sp" inputmode="url" autocapitalize="none" value="${esc(ls.get('spravce')||'https://vault.bitwarden.com')}"><small>Otevře ji tlačítko v detailu projektu. Platí jen pro toto zařízení.</small></label>
+  <label class="f"><span>Správce hesel</span><select id="st">${Object.entries(SPRAVCI).map(([k,v])=>`<option value="${k}" ${k===spravce()?'selected':''}>${v[0]}</option>`).join('')}</select><small>Platí jen pro toto zařízení.</small></label>
+  ${spravce()==='vlastni'?`<label class="f"><span>Adresa správce hesel</span><input id="sp" inputmode="url" autocapitalize="none" autocorrect="off" value="${esc(ls.get('spravce')||'')}"></label>`:''}
+  ${spravce()==='apple'?`<div class="note log"><h2>Jednou nastavit v iPhonu</h2><ol style="margin:0;padding-left:20px"><li>Otevři aplikaci Zkratky a klepni na +.</li><li>Přidej akci Otevřít aplikaci a vyber Hesla.</li><li>Zkratku pojmenuj přesně <b>${ZKRATKA}</b>.</li></ol></div>
+  <div class="two"><button class="btn" id="zk">Kopírovat název</button>${jeApple?`<a class="btn" href="${esc(spravceUrl())}">Vyzkoušet</a>`:''}</div>`:''}
   <button class="btn" id="ex">Stáhnout zálohu</button><button class="btn" id="im">Načíst ze souboru</button><input type="file" id="fi" accept=".json,application/json" hidden>
   <button class="btn del" id="ou">Odhlásit a smazat data z tohoto zařízení</button>
   <div class="note log"><h2>ver. ${VER}</h2>${ZMENY.map(z=>`<div><b>${z[0]}</b> <span class="dim">${z[1]}</span><ul>${z[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`;
-  $('#sp').onchange=e=>{if(url(e.target.value)){ls.set('spravce',e.target.value.trim());toast('Uloženo')}else toast('To není platná adresa')};
+  $('#st').onchange=e=>{ls.set('spravceTyp',e.target.value);vSet()};
+  if($('#zk'))$('#zk').onclick=()=>navigator.clipboard.writeText(ZKRATKA).then(()=>toast('Zkopírováno'),()=>toast('Kopírování se nepovedlo'));
+  if($('#sp'))$('#sp').onchange=e=>{if(url(e.target.value)){ls.set('spravce',e.target.value.trim());toast('Uloženo')}else toast('To není platná adresa')};
   $('#ex').onclick=()=>{const b=new Blob([JSON.stringify({projekty:P},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='projekty-zaloha.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
   $('#im').onclick=()=>$('#fi').click();
   $('#fi').onchange=async e=>{const s=e.target.files[0];e.target.value='';if(!s)return;
