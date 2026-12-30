@@ -53,6 +53,18 @@ body.home main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .btn.pri{background:var(--blue);color:#0B2233;font-weight:800}
 .btn.white{background:var(--ink);color:#11151C;font-weight:800}
 .btn.del{background:transparent;color:var(--red)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:15px;background:var(--card)}
+.seg button{min-height:44px;border-radius:11px;background:transparent;color:var(--dim);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--card2);color:var(--ink)}
+.acc{border-radius:18px;background:var(--card);padding:0 16px}
+.acc h2{font-size:17px;font-weight:800;line-height:1.3;padding:14px 0 10px;overflow-wrap:anywhere}
+.acc.miss h2{color:var(--amber)}
+.db{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-direction:column;gap:8px}
+.db>span{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;color:var(--dim)}
+.db>span b{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.db>div{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border-radius:13px;background:var(--card2);padding:6px 12px 6px 6px;display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700}
+.chip .ico{width:32px;height:32px;border-radius:9px;font-size:12.5px}
 .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .link{min-height:96px;border-radius:18px;color:#11151C;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
 .link>b{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800}
@@ -98,8 +110,9 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirec
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,writeBatch,onSnapshot,terminate,clearIndexedDbPersistence,waitForPendingWrites} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
 // Při každé změně zvyš VER, doplň ZMENY a zvyš VERZE v sw.js
-const VER='1.02';
-const ZMENY=[['1.02','26. 12. 2026',['Zkratka položku v Apple Heslech rovnou vyhledá, nový návod v nastavení','U projektu bez položky hesla vede tlačítko na její doplnění','Dlouhé e-maily a repozitáře se zalamují na vhodném místě']],
+const VER='1.03';
+const ZMENY=[['1.03','30. 12. 2026',['Přehled Účty: pod kterým Google účtem je která databáze Firebase','Projekty s Firebase bez doplněného účtu jsou zvýrazněné','V detailu je účet přímo na dlaždici Firebase a nahoře v údajích','Při úpravě se nabízejí už použité Google účty']],
+  ['1.02','26. 12. 2026',['Zkratka položku v Apple Heslech rovnou vyhledá, nový návod v nastavení','U projektu bez položky hesla vede tlačítko na její doplnění','Dlouhé e-maily a repozitáře se zalamují na vhodném místě']],
   ['1.01','26. 12. 2026',['Tlačítko v detailu otevře Apple Hesla a zkopíruje název položky','V nastavení jde vybrat Apple Hesla, Google, Bitwarden nebo vlastní adresa']],
   ['1.00','26. 12. 2026',['První verze: dlaždice projektů ve skupinách a hledání','Detail s odkazy na web, GitHub, Firebase a hosting','Kopírování údajů, hlídání termínů','Přihlášení přes Google, záloha a načtení ze souboru']]];
 
@@ -169,7 +182,7 @@ function render(){
   const[a,id]=location.hash.slice(1).split('/');
   const p=P.find(x=>x.id===id);
   if(a==='p'&&p)return vDetail(p);
-  if(a==='upravit'&&p)return vForm(p);
+  if(a==='upravit'&&p){vForm(p);if(location.hash.endsWith('/google')){const e=$('[name=google]');setTimeout(()=>{e.scrollIntoView({block:'center'});e.focus({preventScroll:true})},60)}return}
   if(a==='novy')return vForm(null);
   if(a==='nastaveni')return vSet();
   vHome();
@@ -190,16 +203,28 @@ function prihlChyba(e){if(['auth/popup-closed-by-user','auth/cancelled-popup-req
 function vHome(){
   document.body.className='home';
   M.innerHTML=`<div class="head"><h1>Projekty</h1><button class="sq" id="set" aria-label="Nastavení">${ic('gear')}</button></div>${err()}
-  <input class="search" id="q" type="search" placeholder="Hledat název, účet, repozitář" aria-label="Hledat" autocomplete="off" value="${esc(q)}"><div id="list" style="display:contents"></div>
+  <input class="search" id="q" type="search" placeholder="Hledat název, účet, repozitář" aria-label="Hledat" autocomplete="off" value="${esc(q)}"><div class="seg"><button data-v="projekty">Projekty</button><button data-v="ucty">Účty Firebase</button></div><div id="list" style="display:contents"></div>
   <div class="bar"><div><button class="btn pri" id="new">${ic('plus')}Nový projekt</button></div></div>`;
   $('#set').onclick=()=>go('nastaveni');$('#new').onclick=()=>go('novy');
+  M.querySelectorAll('.seg button').forEach(b=>{const on=()=>M.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===pohled()));b.onclick=()=>{ls.set('pohled',b.dataset.v);on();list()};on()});
   $('#q').oninput=e=>{q=e.target.value;list()};list();
+}
+const pohled=()=>ls.get('pohled')==='ucty'?'ucty':'projekty';
+// Účty: Google účet -> databáze Firebase -> projekty, které ji používají
+function ucty(R){
+  const S=R.filter(p=>p.firebase),B=R.filter(p=>!p.firebase),g={};
+  for(const p of S)((g[p.google.toLowerCase()]??={})[p.firebase]??=[]).push(p);
+  const chip=(p,h)=>`<a class="chip" href="${h}">${ico(p)}${esc(p.nazev)}</a>`;
+  return Object.keys(g).sort((a,b)=>!a?-1:!b?1:a.localeCompare(b)).map(a=>`<section class="acc ${a?'':'miss'}"><h2>${a?esc(a).replace('@','@<wbr>'):'Účet není doplněný'}</h2>${Object.keys(g[a]).sort().map(d=>{const t=g[a][d].find(p=>p.tarif)?.tarif;
+    return`<div class="db"><span><b>${esc(d)}</b>${esc(t||'')}</span><div>${g[a][d].map(p=>chip(p,a?'#p/'+esc(p.id):`#upravit/${esc(p.id)}/google`)).join('')}</div></div>`}).join('')}</section>`).join('')
+  +(B.length?`<section class="acc"><h2>Bez Firebase</h2><div class="db"><div>${B.map(p=>chip(p,'#p/'+esc(p.id))).join('')}</div></div></section>`:'');
 }
 function list(){
   const L=$('#list');if(!L)return;
   if(!loaded){L.innerHTML='<p class="dim">Načítám projekty…</p>';return}
   if(!P.length){L.innerHTML=`<div class="note"><b>Zatím tu nic není</b><p class="dim">Přidej první projekt, nebo načti připravený soubor.</p></div><button class="btn" id="imp0">Načíst ze souboru</button>`;$('#imp0').onclick=()=>go('nastaveni');return}
   const n=norm(q.trim()),R=P.filter(p=>!n||norm(POLE.map(k=>p[k]).join(' ')).includes(n));
+  if(pohled()==='ucty'){L.innerHTML=ucty(R)||'<p class="dim">Nic takového tu není.</p>';return}
   const T=n?[]:P.filter(p=>p.terminDatum&&dni(p.terminDatum)<=90).sort((a,b)=>a.terminDatum<b.terminDatum?-1:1);
   const g={};for(const p of R)(g[p.skupina||'Ostatní']??=[]).push(p);
   const por=k=>k==='Ostatní'?99:SKUPINY.includes(k)?SKUPINY.indexOf(k):50;
@@ -210,14 +235,14 @@ function hostUrl(p){const h=norm(p.hosting);if(h.includes('vercel'))return'https
   if(h.includes('github')){const r=repoUrl(lines(p.github)[0]||'');return r&&r+'/settings/pages'}return''}
 function vDetail(p){
   const G=lines(p.github);
-  const L=[['Web',p.web,url(p.web),'#FFAE70'],['GitHub',(G[0]||'').split('/').pop(),repoUrl(G[0]||''),'#E4E8EF'],['Firebase',p.firebase,fbUrl(p.firebase),'#FFC44D'],['Hosting',p.hosting,hostUrl(p),'#8FD3FF']].filter(x=>x[2]);
-  const R=[['Stav',p.stav],['Web',p.web],...G.map((r,i)=>[G.length>1?`GitHub ${i+1}`:'GitHub',r]),['Firebase',p.firebase],['Tarif Firebase',p.tarif],['Google účet',p.google],['Hosting',p.hosting],['Doména',p.domena],['Položka ve správci hesel',p.heslo],
+  const L=[['Web',p.web,url(p.web),'#FFAE70'],['GitHub',(G[0]||'').split('/').pop(),repoUrl(G[0]||''),'#E4E8EF'],['Firebase',p.firebase,fbUrl(p.firebase),'#FFC44D',p.google||'účet není doplněný'],['Hosting',p.hosting,hostUrl(p),'#8FD3FF']].filter(x=>x[2]);
+  const R=[['Google účet',p.google||(p.firebase?'Není doplněný':'')],['Firebase',p.firebase],['Tarif Firebase',p.tarif],['Stav',p.stav],['Web',p.web],...G.map((r,i)=>[G.length>1?`GitHub ${i+1}`:'GitHub',r]),['Hosting',p.hosting],['Doména',p.domena],['Položka ve správci hesel',p.heslo],
     ...lines(p.dalsi).map(x=>{const i=x.indexOf(':');return i>0&&!/^https?$/i.test(x.slice(0,i))?[x.slice(0,i),x.slice(i+1).trim()]:['Další údaj',x]})].filter(x=>x[1]);
   M.innerHTML=`<div class="head"><a class="sq" href="#" aria-label="Zpět na projekty">${ic('back')}</a><a class="sq" href="#upravit/${esc(p.id)}" aria-label="Upravit projekt">${ic('edit')}</a></div>${err()}
   <div style="display:flex;align-items:center;gap:14px">${ico(p,'big')}<div style="min-width:0"><h1 style="font-size:26px">${esc(p.nazev)}</h1><p class="dim">${esc(p.popis)}</p></div></div>
   ${p.terminDatum?`<div class="term ${dni(p.terminDatum)<0?'late':''}">${ic('cal')}<div style="flex:1"><b>${datum(p.terminDatum)}, ${zbyva(dni(p.terminDatum))}</b><span>${esc(p.terminText||'Termín')}</span></div><button class="btn" id="done" style="background:#231800;color:#fff;min-height:44px;padding:0 14px">Hotovo</button></div>`:''}
-  ${L.length?`<div class="links">${L.map(x=>`<a class="link" style="background:${x[3]}" href="${esc(x[2])}" target="_blank" rel="noopener noreferrer"><b>${x[0]}${ic('out')}</b><span>${esc(x[1])}</span></a>`).join('')}</div>`:''}
-  ${R.length?`<div class="box">${R.map((x,i)=>`<div class="row"><div><small>${esc(x[0])}</small><b>${esc(x[1]).replace(/[@/]/g,'$&<wbr>')}</b></div>${x[0]==='Stav'?'':`<button class="cp" data-i="${i}" aria-label="Kopírovat: ${esc(x[0])}">Kopírovat</button>`}</div>`).join('')}</div>`:''}
+  ${L.length?`<div class="links">${L.map(x=>`<a class="link" style="background:${x[3]}" href="${esc(x[2])}" target="_blank" rel="noopener noreferrer"><b>${x[0]}${ic('out')}</b><span>${esc(x[1])}${x[4]?`<br>${esc(x[4]).replace('@','@<wbr>')}`:''}</span></a>`).join('')}</div>`:''}
+  ${R.length?`<div class="box">${R.map((x,i)=>`<div class="row"><div><small>${esc(x[0])}</small><b>${esc(x[1]).replace(/[@/]/g,'$&<wbr>')}</b></div>${x[0]==='Stav'?'':x[0]==='Google účet'&&!p.google?`<a class="cp" style="line-height:44px" href="#upravit/${esc(p.id)}/google">Doplnit</a>`:`<button class="cp" data-i="${i}" aria-label="Kopírovat: ${esc(x[0])}">Kopírovat</button>`}</div>`).join('')}</div>`:''}
   ${p.poznamka?`<div class="note"><h2>Poznámka</h2><p>${esc(p.poznamka)}</p></div>`:''}
   ${hesloBtn(p)}<p class="dim" style="text-align:center;margin-top:-8px">${!p.heslo?'Napiš tam název položky ze správce hesel.':spravce()==='apple'&&jeApple?`Vyhledá v Heslech „${esc(p.heslo)}“.`:`Zkopíruje název „${esc(p.heslo)}“, vlož ho do hledání.`}</p>`;
   if($('#hs'))$('#hs').onclick=()=>{const u=spravceUrl();if(p.heslo)navigator.clipboard?.writeText(p.heslo).then(()=>toast(u?'Název zkopírován':'Název zkopírován, Hesla otevři v iPhonu'),()=>{});
@@ -239,7 +264,7 @@ function vForm(p){
   ${f('zkratka','Zkratka na dlaždici','maxlength="3"')}${f('web','Adresa webu',raw+' inputmode="url"')}
   <label class="f"><span>GitHub</span><textarea name="github" ${raw}>${esc(v.github)}</textarea><small>ucet/repozitar, každý na nový řádek</small></label>
   <div class="two">${f('firebase','ID projektu Firebase',raw)}${f('tarif','Tarif Firebase')}</div>
-  ${f('google','Google účet',raw+' inputmode="email"')}<div class="two">${f('hosting','Hosting')}${f('domena','Doména')}</div>
+  ${f('google','Google účet, pod kterým je Firebase',raw+' inputmode="email" list="gu"')}<datalist id="gu">${[...new Set(P.map(x=>x.google.toLowerCase()))].filter(Boolean).sort().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div class="two">${f('hosting','Hosting')}${f('domena','Doména')}</div>
   ${f('heslo','Položka ve správci hesel','','Jen název položky, samotné heslo sem nepiš.')}
   <div class="two">${f('terminDatum','Termín','type="date"')}${f('terminText','Co je potřeba udělat')}</div>
   <label class="f"><span>Další údaje</span><textarea name="dalsi">${esc(v.dalsi)}</textarea><small>Název: hodnota, každý na nový řádek</small></label>

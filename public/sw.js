@@ -1,5 +1,5 @@
 // Service worker: běh bez signálu. Při každé změně zvyš VERZE (a VER v index.html).
-const VERZE = 'projekty-1.02';
+const VERZE = 'projekty-1.03';
 const SOUBORY = ['./', './manifest.json', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 // Cizí zdroje, které se smí uložit (písmo, knihovny Firebase). Data a přihlášení nikdy.
 const CIZI = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
